@@ -1,3 +1,5 @@
+"""Punto de entrada de la aplicacion de consola."""
+
 from modelos.bebida import Bebida
 from modelos.cliente import Cliente
 from modelos.producto import Producto
@@ -6,6 +8,8 @@ from servicios.restaurante import Restaurante
 
 def mostrar_menu() -> None:
     """Muestra las opciones principales del sistema."""
+    # SRP: main.py se encarga de la interaccion con el usuario,
+    # mientras los modelos y servicios contienen la logica del dominio.
     print()
     print("========================================")
     print("        SISTEMA DE RESTAURANTE")
@@ -19,18 +23,24 @@ def mostrar_menu() -> None:
     print("----------------------------------------")
     print("6. Salir")
 
+
 def solicitar_texto(mensaje: str) -> str:
+    """Solicita un texto al usuario."""
     return input(mensaje).strip()
 
 
 def solicitar_precio() -> float:
+    """Solicita y convierte el precio ingresado por el usuario."""
     texto_precio = input("Precio: ").strip()
     try:
         return float(texto_precio)
     except ValueError as error:
         raise ValueError("El precio debe ser un numero valido.") from error
 
+
 def registrar_producto(restaurante: Restaurante) -> None:
+    """Solicita datos y registra un producto general."""
+    print("\nRegistro de producto")
     try:
         producto = Producto(
             codigo=solicitar_texto("Codigo: "),
@@ -41,10 +51,12 @@ def registrar_producto(restaurante: Restaurante) -> None:
     except ValueError as error:
         print(f"Datos invalidos: {error}")
         return
+
     if restaurante.registrar_producto(producto):
-        print("Producto registrado exitosamente.")
+        print("Producto registrado correctamente.")
     else:
-        print("Error: Ya existe un producto con el mismo codigo.")
+        print("El codigo ya se encuentra registrado.")
+
 
 def registrar_bebida(restaurante: Restaurante) -> None:
     """Solicita datos y registra una bebida como producto."""
@@ -62,16 +74,63 @@ def registrar_bebida(restaurante: Restaurante) -> None:
         print(f"Datos invalidos: {error}")
         return
 
+    # LSP/OCP: una Bebida se registra con el mismo metodo usado por Producto.
     if restaurante.registrar_producto(bebida):
         print("Bebida registrada correctamente.")
     else:
         print("El codigo ya se encuentra registrado.")
 
 
+def registrar_cliente(restaurante: Restaurante) -> None:
+    """Solicita datos y registra un cliente."""
+    print("\nRegistro de cliente")
+    try:
+        cliente = Cliente(
+            identificacion=solicitar_texto("Identificacion: "),
+            nombre=solicitar_texto("Nombre: "),
+            correo=solicitar_texto("Correo: "),
+        )
+    except ValueError as error:
+        print(f"Datos invalidos: {error}")
+        return
 
-def main() -> None:
-   restaurante = Restaurante()
-   while True:
+    if restaurante.registrar_cliente(cliente):
+        print("Cliente registrado correctamente.")
+    else:
+        print("La identificacion ya se encuentra registrada.")
+
+
+def listar_productos(restaurante: Restaurante) -> None:
+    """Muestra los productos registrados."""
+    productos = restaurante.listar_productos()
+    print("\nProductos registrados")
+
+    if not productos:
+        print("No existen productos registrados.")
+        return
+
+    for producto in productos:
+        print(producto)
+
+
+def listar_clientes(restaurante: Restaurante) -> None:
+    """Muestra los clientes registrados."""
+    clientes = restaurante.listar_clientes()
+    print("\nClientes registrados")
+
+    if not clientes:
+        print("No existen clientes registrados.")
+        return
+
+    for cliente in clientes:
+        print(cliente)
+
+
+def ejecutar_aplicacion() -> None:
+    """Controla el ciclo principal de la aplicacion."""
+    restaurante = Restaurante()
+
+    while True:
         mostrar_menu()
         opcion = solicitar_texto("Seleccione una opcion: ")
 
@@ -93,4 +152,4 @@ def main() -> None:
 
 
 if __name__ == "__main__":
-    main()
+    ejecutar_aplicacion()
